@@ -34,7 +34,7 @@ export class APIServer {
       this.server.on('error', reject);
 
       this.server.listen(this.config.port, this.config.host, () => {
-        console.log(`🧠 openmemory API server running at http://${this.config.host}:${this.config.port}`);
+        console.log(`🧠 llmemory API server running at http://${this.config.host}:${this.config.port}`);
         resolve();
       });
     });

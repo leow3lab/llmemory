@@ -1,13 +1,13 @@
 {
-  "name": "openmemory",
+  "name": "llmemory",
   "version": "0.1.0",
   "description": "透明、本地优先的 LLM 记忆增强引擎",
-  "keywords": ["llm", "memory", "rag", "vector-search", "ai", "local-first"],
-  "author": "OpenMemory Team",
+  "keywords": ["llm", "memory", "rag", "vector-search", "ai", "local-first", "llmemory"],
+  "author": "leow3lab",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/openmemory/openmemory"
+    "url": "https://github.com/leow3lab/OpenMemory"
   },
   
   "type": "module",
@@ -15,7 +15,7 @@
   "types": "dist/index.d.ts",
   
   "bin": {
-    "openmemory": "openmemory.mjs"
+    "llmemory": "llmemory.mjs"
   },
   
   "exports": {
@@ -30,7 +30,7 @@
   },
   
   "files": [
-    "openmemory.mjs",
+    "llmemory.mjs",
     "dist/**",
     "templates/**",
     "README.md",

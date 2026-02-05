@@ -5,7 +5,7 @@ import { createOpenMemory } from '../../core/engine.js';
  * index 命令 - 重建索引
  */
 export async function indexCommand(options: { full?: boolean }): Promise<void> {
-  console.log('\n🧠 openmemory index');
+  console.log('\n🧠 llmemory index');
   console.log('──────────────────────\n');
 
   const full = options.full ?? false;

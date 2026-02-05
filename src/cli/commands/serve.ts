@@ -15,7 +15,7 @@ export async function serveCommand(options: { port?: number; host?: string }): P
     config.api.host = options.host;
   }
 
-  console.log('\n🧠 openmemory serve');
+  console.log('\n🧠 llmemory serve');
   console.log('──────────────────────\n');
 
   try {

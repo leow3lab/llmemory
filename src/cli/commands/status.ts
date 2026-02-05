@@ -7,7 +7,7 @@ import { OllamaEmbeddingProvider } from '../../embedding/ollama.js';
  * status 命令 - 查看记忆状态
  */
 export async function statusCommand(): Promise<void> {
-  console.log('\n🧠 openmemory status');
+  console.log('\n🧠 llmemory status');
   console.log('──────────────────────\n');
 
   const config = await loadConfig();

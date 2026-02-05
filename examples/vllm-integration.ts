@@ -1,17 +1,17 @@
 /**
- * openmemory + vLLM 集成示例
+ * llmemory + vLLM 集成示例
  * 
- * 本示例展示如何将 openmemory 与 vLLM 推理服务集成，
+ * 本示例展示如何将 llmemory 与 vLLM 推理服务集成，
  * 让你的本地 LLM 具备长期记忆能力。
  * 
  * 前置条件：
- * 1. 在 ~/.openmemory/config.json 中配置推理和嵌入服务
- * 2. openmemory 已初始化: npx openmemory init
+ * 1. 在 ~/.llmemory/config.json 中配置推理和嵌入服务
+ * 2. llmemory 已初始化: npx llmemory init
  * 
  * 运行: npx tsx examples/vllm-integration.ts
  */
 
-import { createOpenMemory, loadConfig, OpenMemoryConfig } from 'openmemory';
+import { createOpenMemory, loadConfig, OpenMemoryConfig } from 'llmemory';
 
 // ============ 全局配置（从 config.json 加载） ============
 
@@ -75,7 +75,7 @@ class MemoryAssistant {
     
     // 检查推理服务配置
     if (!CONFIG.inference) {
-      throw new Error('请在 ~/.openmemory/config.json 中配置 inference 推理服务');
+      throw new Error('请在 ~/.llmemory/config.json 中配置 inference 推理服务');
     }
 
     // 使用配置文件创建 OpenMemory 实例

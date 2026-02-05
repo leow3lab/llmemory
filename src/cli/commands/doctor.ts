@@ -13,7 +13,7 @@ interface CheckResult {
  * doctor 命令 - 诊断问题
  */
 export async function doctorCommand(): Promise<void> {
-  console.log('\n🧠 openmemory doctor');
+  console.log('\n🧠 llmemory doctor');
   console.log('──────────────────────\n');
 
   const checks: CheckResult[] = [];

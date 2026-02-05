@@ -78,7 +78,7 @@ export interface OpenMemoryConfig {
  * 默认配置
  */
 export function getDefaultConfig(): OpenMemoryConfig {
-  const stateDir = path.join(os.homedir(), '.openmemory');
+  const stateDir = path.join(os.homedir(), '.llmemory');
   
   return {
     workspace: path.join(stateDir, 'workspace'),
@@ -142,7 +142,7 @@ export function getDefaultConfig(): OpenMemoryConfig {
  * 获取状态目录路径
  */
 export function getStateDir(): string {
-  return path.join(os.homedir(), '.openmemory');
+  return path.join(os.homedir(), '.llmemory');
 }
 
 /**

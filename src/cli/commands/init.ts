@@ -26,7 +26,7 @@ async function testConnection(url: string, name: string): Promise<boolean> {
  * init 命令 - 初始化工作区
  */
 export async function initCommand(options: { workspace?: string }): Promise<void> {
-  console.log('\n🧠 openmemory init');
+  console.log('\n🧠 llmemory init');
   console.log('──────────────────\n');
 
   p.intro('让我们设置你的记忆空间');
@@ -278,9 +278,9 @@ export async function initCommand(options: { workspace?: string }): Promise<void
     p.note(configSummary.join('\n'), '配置完成');
 
     console.log('\n下一步:');
-    console.log('  openmemory doctor        # 检查配置');
-    console.log('  openmemory status        # 查看状态');
-    console.log('  openmemory serve         # 启动 API 服务\n');
+    console.log('  llmemory doctor        # 检查配置');
+    console.log('  llmemory status        # 查看状态');
+    console.log('  llmemory serve         # 启动 API 服务\n');
 
   } catch (error) {
     spinner.stop('创建失败');
@@ -288,5 +288,5 @@ export async function initCommand(options: { workspace?: string }): Promise<void
     process.exit(1);
   }
 
-  p.outro('✅ openmemory 初始化完成！');
+  p.outro('✅ llmemory 初始化完成！');
 }

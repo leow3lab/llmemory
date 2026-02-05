@@ -1,5 +1,5 @@
 /**
- * openmemory + vLLM 自动记忆集成示例
+ * llmemory + vLLM 自动记忆集成示例
  * 
  * 本示例展示如何使用 AutoMemory 系统实现：
  * - Auto-Capture: 智能识别并自动捕获重要信息
@@ -8,7 +8,7 @@
  * 前置条件：
  * 1. vLLM 服务已启动: python -m vllm.entrypoints.openai.api_server --model Qwen/Qwen2.5-7B-Instruct
  * 2. Ollama 已安装并运行（用于嵌入向量）: ollama pull nomic-embed-text
- * 3. openmemory 已初始化: npx openmemory init
+ * 3. llmemory 已初始化: npx llmemory init
  */
 
 import { 
@@ -16,7 +16,7 @@ import {
   AutoMemory, 
   RecallResult,
   CapturedMemory,
-} from 'openmemory';
+} from 'llmemory';
 
 // ============ 配置 ============
 

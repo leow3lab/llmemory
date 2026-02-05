@@ -11,7 +11,7 @@ import { indexCommand } from './commands/index.js';
 const program = new Command();
 
 program
-  .name('openmemory')
+  .name('llmemory')
   .description('🧠 透明、本地优先的 LLM 记忆增强引擎')
   .version('0.1.0');
 
