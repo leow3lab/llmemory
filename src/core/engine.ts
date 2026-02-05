@@ -206,11 +206,16 @@ export class OpenMemory {
 
 /**
  * 创建 OpenMemory 实例
+ * 自动从配置文件加载配置，也可以传入覆盖配置
  */
 export async function createOpenMemory(
   config?: Partial<OpenMemoryConfig>
 ): Promise<OpenMemory> {
-  const memory = new OpenMemory(config);
+  // 先尝试从配置文件加载
+  const fileConfig = await loadConfig();
+  // 合并配置：文件配置 + 传入的覆盖配置
+  const mergedConfig = { ...fileConfig, ...config };
+  const memory = new OpenMemory(mergedConfig);
   await memory.initialize();
   return memory;
 }

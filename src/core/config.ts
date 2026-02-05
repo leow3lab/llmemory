@@ -9,6 +9,15 @@ import { existsSync } from 'node:fs';
 export interface OpenMemoryConfig {
   workspace: string;
 
+  /** 推理服务配置 (用于 LLM 对话) */
+  inference?: {
+    baseUrl: string;
+    model: string;
+    apiKey?: string;
+    maxTokens?: number;
+    temperature?: number;
+  };
+
   embedding: {
     provider: 'ollama' | 'openai' | 'gemini';
     ollama?: {
@@ -73,6 +82,13 @@ export function getDefaultConfig(): OpenMemoryConfig {
   
   return {
     workspace: path.join(stateDir, 'workspace'),
+
+    inference: {
+      baseUrl: 'http://localhost:8080/v1',
+      model: 'Qwen3-0.6B',
+      maxTokens: 2048,
+      temperature: 0.7,
+    },
 
     embedding: {
       provider: 'ollama',

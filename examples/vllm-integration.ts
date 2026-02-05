@@ -5,33 +5,17 @@
  * 让你的本地 LLM 具备长期记忆能力。
  * 
  * 前置条件：
- * 1. vLLM 推理服务已启动 (Qwen3-0.6B): http://100.125.65.34:8080
- * 2. vLLM 嵌入服务已启动 (Qwen3-Embedding-0.6B): http://100.125.65.34:8081
- * 3. openmemory 已初始化: npx openmemory init
+ * 1. 在 ~/.openmemory/config.json 中配置推理和嵌入服务
+ * 2. openmemory 已初始化: npx openmemory init
  * 
  * 运行: npx tsx examples/vllm-integration.ts
  */
 
-import { OpenMemory } from 'openmemory';
+import { createOpenMemory, loadConfig, OpenMemoryConfig } from 'openmemory';
 
-// ============ 配置 ============
+// ============ 全局配置（从 config.json 加载） ============
 
-const VLLM_CONFIG = {
-  baseUrl: 'http://100.125.65.34:8080/v1',      // vLLM 服务地址
-  model: 'Qwen3-0.6B',        // 你的模型
-  maxTokens: 2048,
-  temperature: 0.7,
-};
-
-// vLLM 嵌入服务配置
-const EMBEDDING_CONFIG = {
-  provider: 'openai' as const,
-  openai: {
-    apiKey: 'no-key-needed',
-    model: 'Qwen3-Embedding-0.6B',
-    baseUrl: 'http://100.125.65.34:8081/v1',
-  },
-};
+let CONFIG: OpenMemoryConfig;
 
 // ============ vLLM 客户端 ============
 
@@ -51,14 +35,20 @@ function cleanResponse(text: string): string {
 }
 
 async function callVLLM(messages: Message[]): Promise<string> {
-  const response = await fetch(`${VLLM_CONFIG.baseUrl}/chat/completions`, {
+  const inference = CONFIG.inference!;
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (inference.apiKey) {
+    headers['Authorization'] = `Bearer ${inference.apiKey}`;
+  }
+
+  const response = await fetch(`${inference.baseUrl}/chat/completions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify({
-      model: VLLM_CONFIG.model,
+      model: inference.model,
       messages,
-      max_tokens: VLLM_CONFIG.maxTokens,
-      temperature: VLLM_CONFIG.temperature,
+      max_tokens: inference.maxTokens ?? 2048,
+      temperature: inference.temperature ?? 0.7,
     }),
   });
 
@@ -76,19 +66,24 @@ async function callVLLM(messages: Message[]): Promise<string> {
 // ============ 记忆增强助手 ============
 
 class MemoryAssistant {
-  private memory: OpenMemory;
+  private memory!: Awaited<ReturnType<typeof createOpenMemory>>;
   private history: Message[] = [];
 
-  constructor() {
-    // 使用 vLLM 嵌入服务
-    this.memory = new OpenMemory({
-      embedding: EMBEDDING_CONFIG,
-    });
-  }
-
   async init(): Promise<void> {
-    await this.memory.initialize();
+    // 从配置文件加载配置
+    CONFIG = await loadConfig();
+    
+    // 检查推理服务配置
+    if (!CONFIG.inference) {
+      throw new Error('请在 ~/.openmemory/config.json 中配置 inference 推理服务');
+    }
+
+    // 使用配置文件创建 OpenMemory 实例
+    this.memory = await createOpenMemory();
+    
     console.log('✅ 记忆系统已初始化');
+    console.log(`📡 推理服务: ${CONFIG.inference.baseUrl} (${CONFIG.inference.model})`);
+    console.log(`🔢 嵌入服务: ${CONFIG.embedding.provider}`);
   }
 
   async chat(userInput: string): Promise<string> {
