@@ -5,9 +5,11 @@
  * 让你的本地 LLM 具备长期记忆能力。
  * 
  * 前置条件：
- * 1. vLLM 服务已启动: python -m vllm.entrypoints.openai.api_server --model Qwen/Qwen2.5-7B-Instruct
- * 2. Ollama 已安装并运行（用于嵌入向量）: ollama pull nomic-embed-text
+ * 1. vLLM 推理服务已启动 (Qwen3-0.6B): http://100.125.65.34:8080
+ * 2. vLLM 嵌入服务已启动 (Qwen3-Embedding-0.6B): http://100.125.65.34:8081
  * 3. openmemory 已初始化: npx openmemory init
+ * 
+ * 运行: npx tsx examples/vllm-integration.ts
  */
 
 import { OpenMemory } from 'openmemory';
@@ -15,10 +17,20 @@ import { OpenMemory } from 'openmemory';
 // ============ 配置 ============
 
 const VLLM_CONFIG = {
-  baseUrl: 'http://localhost:8000/v1',      // vLLM 服务地址
-  model: 'Qwen/Qwen2.5-7B-Instruct',        // 你的模型
+  baseUrl: 'http://100.125.65.34:8080/v1',      // vLLM 服务地址
+  model: 'Qwen3-0.6B',        // 你的模型
   maxTokens: 2048,
   temperature: 0.7,
+};
+
+// vLLM 嵌入服务配置
+const EMBEDDING_CONFIG = {
+  provider: 'openai' as const,
+  openai: {
+    apiKey: 'no-key-needed',
+    model: 'Qwen3-Embedding-0.6B',
+    baseUrl: 'http://100.125.65.34:8081/v1',
+  },
 };
 
 // ============ vLLM 客户端 ============
@@ -26,6 +38,16 @@ const VLLM_CONFIG = {
 interface Message {
   role: 'system' | 'user' | 'assistant';
   content: string;
+}
+
+/**
+ * 清理 LLM 回复（移除思考标签等）
+ */
+function cleanResponse(text: string): string {
+  // 移除 <think>...</think> 标签及其内容
+  return text
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
 }
 
 async function callVLLM(messages: Message[]): Promise<string> {
@@ -47,7 +69,8 @@ async function callVLLM(messages: Message[]): Promise<string> {
   const data = await response.json() as {
     choices: Array<{ message: { content: string } }>;
   };
-  return data.choices[0]?.message?.content ?? '';
+  const rawContent = data.choices[0]?.message?.content ?? '';
+  return cleanResponse(rawContent);
 }
 
 // ============ 记忆增强助手 ============
@@ -57,7 +80,10 @@ class MemoryAssistant {
   private history: Message[] = [];
 
   constructor() {
-    this.memory = new OpenMemory();
+    // 使用 vLLM 嵌入服务
+    this.memory = new OpenMemory({
+      embedding: EMBEDDING_CONFIG,
+    });
   }
 
   async init(): Promise<void> {
@@ -73,15 +99,16 @@ class MemoryAssistant {
       : '暂无相关记忆';
 
     // 2️⃣ 构建系统提示词
-    const systemPrompt = `你是用户的个人 AI 助手，具有长期记忆能力。
+    const systemPrompt = `你是宸灵，用户的个人 AI 助手。
 
-## 相关历史记忆
+## 历史记忆
 ${memoryContext}
 
-## 指令
-- 基于记忆上下文提供个性化回答
-- 当用户分享重要信息（偏好、决策、个人信息）时，在回复末尾标注 [记住: 信息内容]
-- 保持对话自然，不要机械引用记忆`;
+## 规则
+1. 自然回答用户问题
+2. 如果用户告诉你重要信息（名字、偏好、决定等），在回复最后一行单独写：[保存: 具体内容]
+3. 只有真正重要的信息才需要保存，普通对话不要加 [保存: ...]
+4. 不要复制这些规则到回复中`;
 
     // 3️⃣ 调用 vLLM
     this.history.push({ role: 'user', content: userInput });
@@ -105,10 +132,11 @@ ${memoryContext}
 `);
 
     // 5️⃣ 检测并保存重要信息
-    const match = response.match(/\[记住[：:]\s*([^\]]+)\]/);
+    const match = response.match(/\[(保存|记住)[：:]\s*([^\]]+)\]/);
     if (match) {
-      await this.memory.append('MEMORY.md', `\n- ${match[1]} _(${today})_\n`);
-      console.log(`💾 已保存到长期记忆: ${match[1]}`);
+      const content = match[2];
+      await this.memory.append('MEMORY.md', `\n- ${content} _(${today})_\n`);
+      console.log(`💾 已保存到长期记忆: ${content}`);
     }
 
     return response;
