@@ -165,8 +165,12 @@ export class Database {
     // 如果向量可用，插入向量表
     if (this.vecEnabled && chunk.embedding) {
       try {
+        // sqlite-vec 虚拟表不支持 REPLACE，需要先删除
+        const delVecStmt = this.db.prepare(`DELETE FROM chunks_vec WHERE id = ?`);
+        delVecStmt.run(id);
+        
         const vecStmt = this.db.prepare(`
-          INSERT OR REPLACE INTO chunks_vec (id, embedding)
+          INSERT INTO chunks_vec (id, embedding)
           VALUES (?, ?)
         `);
         vecStmt.run(id, embeddingBlob);

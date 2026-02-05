@@ -1,5 +1,5 @@
 /**
- * openmemory 客户端 - 用于连接 openmemory API 服务
+ * llmemory 客户端 - 用于连接 llmemory API 服务
  */
 
 export interface OpenMemoryClientConfig {

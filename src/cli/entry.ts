@@ -7,13 +7,14 @@ import { searchCommand } from './commands/search.js';
 import { serveCommand } from './commands/serve.js';
 import { doctorCommand } from './commands/doctor.js';
 import { indexCommand } from './commands/index.js';
+import { chatCommand } from './commands/chat.js';
 
 const program = new Command();
 
 program
   .name('llmemory')
   .description('🧠 透明、本地优先的 LLM 记忆增强引擎')
-  .version('0.1.0');
+  .version('0.2.2');
 
 // init 命令
 program
@@ -66,6 +67,17 @@ program
   .command('doctor')
   .description('诊断问题')
   .action(doctorCommand);
+
+// chat 命令
+program
+  .command('chat')
+  .description('交互式对话（带记忆）')
+  .option('-c, --context <number>', '召回上下文数量', '5')
+  .action((options) => {
+    chatCommand({
+      context: parseInt(options.context),
+    });
+  });
 
 // 解析命令行参数
 program.parse();

@@ -1,4 +1,6 @@
-# 🧠 openmemory 完整设计文档
+# 🧠 llmemory 完整设计文档
+
+> 注：项目原名 openmemory，因 npm 名称冲突改为 llmemory
 
 **版本**：1.0.0  
 **日期**：2026-02-03  

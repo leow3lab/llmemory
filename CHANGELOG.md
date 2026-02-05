@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.3] - 2026-02-05
+
+### Added
+
+- 💬 **交互式对话** - `llmemory chat` 命令，直接与 LLM 对话
+- 🧠 **自动记忆提取** - 对话中自动识别并保存：
+  - 用户信息 → USER.md
+  - 项目信息 → PROJECT.md
+  - 重要事实 → MEMORY.md
+- 📦 **上下文自动压缩** - 对话过长时自动总结，保持流畅
+- 🔧 **推理服务配置** - `llmemory init` 支持配置推理服务
+- 📊 **状态增强** - `/status` 显示 token 使用情况
+
+### Fixed
+
+- 修复 sqlite-vec 虚拟表插入冲突问题
+- 修复记忆提取时的错误处理
+
+## [0.2.0] - 2026-02-04
+
+### Changed
+
+- 📦 包名从 `openmemory` 更改为 `llmemory`（npm 名称冲突）
+- 所有 CLI 命令从 `openmemory` 改为 `llmemory`
+- 配置目录从 `~/.openmemory` 改为 `~/.llmemory`
+
 ## [0.1.0] - 2026-02-03
 
 ### Added

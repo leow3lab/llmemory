@@ -37,5 +37,7 @@ coverage/
 *.tmp
 *.temp
 
-# openmemory data
+# openmemory/llmemory data
 .openmemory/
+.llmemory/
+.test-workspace/
